@@ -85,6 +85,7 @@ input {
   width: auto;
   display: block;
   border-radius: 10px;
+  image-rendering: pixelated;
 }
 
 .nav-right {
