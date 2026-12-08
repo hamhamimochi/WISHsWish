@@ -14,8 +14,6 @@ const MEMBERS = [
   { key: "RYO", label: "RYO" },
   { key: "SAKUYA", label: "SAKUYA" }
 ];
-// 成員標籤前的小圓點顏色
-const DOT_COLORS = ["#4F7DB3", "#769FCD", "#8FB3DB", "#B9D7EA", "#9CC5D3", "#BAD7DF", "#A9CBD3"];
 
 let allVideos = [];
 let currentMember = "ALL";
@@ -155,12 +153,9 @@ function renderPanel() {
   const members = MEMBERS.filter(m =>
     !keyword || m.label.toLowerCase().includes(keyword) || m.key.toLowerCase().includes(keyword)
   );
-  document.getElementById("member-chips").innerHTML = members.map(m => {
-    const color = DOT_COLORS[MEMBERS.indexOf(m) % DOT_COLORS.length];
-    return `<button type="button" class="panel-chip${currentMember === m.key ? " active" : ""}" data-member="${m.key}">
-        <span class="dot" style="background:${color}"></span>${escapeHTML(m.label)}
-      </button>`;
-  }).join("");
+  document.getElementById("member-chips").innerHTML = members.map(m =>
+    `<button type="button" class="panel-chip${currentMember === m.key ? " active" : ""}" data-member="${m.key}">${escapeHTML(m.label)}</button>`
+  ).join("");
   document.getElementById("member-section").hidden = members.length === 0;
 
   // 類別（數字會依目前選的成員計算）
@@ -320,7 +315,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const panel = document.getElementById("filter-panel");
   const activeFilters = document.getElementById("active-filters");
 
-  const openPanel = () => searchWrap.classList.add("open");
+  // 手機版面板接在導覽列正下方
+  const syncNavHeight = () => navbar.style.setProperty("--nav-h", navbar.offsetHeight + "px");
+  syncNavHeight();
+  window.addEventListener("resize", syncNavHeight);
+
+  const openPanel = () => {
+    syncNavHeight();
+    searchWrap.classList.add("open");
+  };
   const closePanel = () => searchWrap.classList.remove("open");
 
   function setSearch(value) {
