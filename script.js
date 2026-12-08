@@ -470,11 +470,5 @@ document.addEventListener("DOMContentLoaded", () => {
     navbar.classList.toggle("scrolled", window.scrollY > 40);
   });
 
-  // 使用說明
-  const helpModal = document.getElementById("help-modal");
-  document.getElementById("help-btn").addEventListener("click", () => helpModal.classList.add("open"));
-  document.getElementById("close-help").addEventListener("click", () => helpModal.classList.remove("open"));
-  helpModal.addEventListener("click", e => {
-    if (e.target === helpModal) helpModal.classList.remove("open");
-  });
+
 });
