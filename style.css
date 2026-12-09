@@ -977,3 +977,12 @@ input {
 .footer p + p {
   margin-top: 4px;
 }
+
+.panel-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
+}
+.panel-reset:disabled:hover {
+  color: var(--text-secondary);
+}
