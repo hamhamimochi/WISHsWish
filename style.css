@@ -963,7 +963,7 @@ input {
 #series-chips .panel-chip:hover { background: var(--bg-soft); }
 #series-chips .panel-chip.active {
   background: var(--accent-pale); color: var(--accent-strong);
-  box-shadow: inset 3px 0 0 var(--accent-strong);
+  
 }
 #series-chips .chip-count { flex-shrink: 0; font-size: 0.8rem; }
 #series-chips .panel-chip.active .chip-count { color: var(--accent-strong); }
