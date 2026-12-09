@@ -180,7 +180,7 @@ function renderPanel() {
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
   hint.hidden = !noChips;
-  if (noChips) hint.textContent = `沒有符合的成員或類別，按 Enter 搜尋「${currentSearch}」的影片`;
+    if (noChips) hint.textContent = `沒有符合的成員或類別，點下方按鈕查看「${currentSearch}」的搜尋結果`;
 
   document.getElementById("panel-apply").textContent = `查看 ${getFiltered().length} 部影片`;
 }
