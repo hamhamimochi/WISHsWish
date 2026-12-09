@@ -18,6 +18,11 @@ const MEMBERS = [
 let allVideos = [];
 let currentMember = "ALL";
 let currentSeries = "ALL";
+let currentType = "ALL";
+
+// 類型顯示順序；CSV 沒填 Type 的影片會當成「綜藝」
+const DEFAULT_TYPE = "綜藝";
+const TYPE_ORDER = ["綜藝", "幕後花絮", "表演", "MV", "直播"];
 let currentSearch = "";
 let categoryOrder = "desc";
 
@@ -85,12 +90,14 @@ function loadCSVData() {
           const url = (row.URL || row.url || row["連結"] || "").trim();
           const date = (row.Date || row.date || row["日期"] || "").trim();
           const membersRaw = (row.Members || row.members || row["成員"] || "OT6").trim();
+          const type = (row.Type || row.type || row["類型"] || "").trim() || DEFAULT_TYPE;
 
           return {
             title,
             series,
             url,
             date,
+            type,
             members: membersRaw.split(",").map(m => m.trim().toUpperCase()),
             videoId: extractYouTubeID(url)
           };
@@ -111,6 +118,24 @@ function matchesMember(video) {
   return currentMember === "ALL" || video.members.includes(currentMember);
 }
 
+function matchesType(video) {
+  return currentType === "ALL" || video.type === currentType;
+}
+
+// 資料裡出現過的類型，照 TYPE_ORDER 排
+function getTypes() {
+  const types = [...new Set(allVideos.map(v => v.type))];
+  const rank = t => (TYPE_ORDER.indexOf(t) + 1) || 99;
+  return types.sort((a, b) => rank(a) - rank(b));
+}
+
+// 每個節目屬於哪個類型（看它的影片）
+function getSeriesType() {
+  const map = {};
+  allVideos.forEach(v => { if (!map[v.series]) map[v.series] = v.type; });
+  return map;
+}
+
 function getFiltered() {
   const keyword = currentSearch.toLowerCase();
   return allVideos.filter(video => {
@@ -120,7 +145,7 @@ function getFiltered() {
       video.title.toLowerCase().includes(keyword) ||
       video.series.toLowerCase().includes(keyword) ||
       video.date.includes(keyword);
-    return matchesMember(video) && matchSeries && matchSearch;
+    return matchesMember(video) && matchesType(video) && matchSeries && matchSearch;
   });
 }
 
@@ -159,19 +184,43 @@ function renderPanel() {
   document.getElementById("member-section").hidden = members.length === 0;
 
  
+  // 類型分頁：資料裡有兩種以上類型才出現
+  const types = getTypes();
+  const showTabs = types.length > 1;
+  const tabs = document.getElementById("type-tabs");
+  tabs.hidden = !showTabs;
+  document.getElementById("series-heading").hidden = showTabs;
+  tabs.innerHTML = ["ALL", ...types].map(t =>
+    `<button type="button" class="type-tab${currentType === t ? " active" : ""}" data-type="${escapeHTML(t)}">${t === "ALL" ? "全部" : escapeHTML(t)}</button>`
+  ).join("");
+
+  // 節目清單（數字依目前的成員、類型計算）
   const counts = {};
   allVideos.forEach(v => {
-    if (matchesMember(v)) counts[v.series] = (counts[v.series] || 0) + 1;
+    if (matchesMember(v) && matchesType(v)) counts[v.series] = (counts[v.series] || 0) + 1;
   });
-  const series = getSortedSeries().filter(s => !keyword || s.toLowerCase().includes(keyword));
-  document.getElementById("series-chips").innerHTML = series.map(s => {
+  const seriesType = getSeriesType();
+  const series = getSortedSeries().filter(s =>
+    (currentType === "ALL" || seriesType[s] === currentType) &&
+    (!keyword || s.toLowerCase().includes(keyword))
+  );
+  const seriesBtn = s => {
     const n = counts[s] || 0;
     const cls = "panel-chip" + (s === currentSeries ? " active" : "") + (n === 0 ? " is-empty" : "");
     return `<button type="button" class="${cls}" data-series="${escapeHTML(s)}">
         ${escapeHTML(s)}<span class="chip-count">${n}</span>
       </button>`;
-  }).join("");
-  document.getElementById("series-section").hidden = series.length === 0;
+  };
+  // 「全部」分頁：依類型分組，每組上面加小標題
+  document.getElementById("series-chips").innerHTML = (showTabs && currentType === "ALL")
+    ? types.map(t => {
+        const group = series.filter(s => seriesType[s] === t);
+        return group.length
+          ? `<div class="series-group-label">${escapeHTML(t)}</div>` + group.map(seriesBtn).join("")
+          : "";
+      }).join("")
+    : series.map(seriesBtn).join("");
+  document.getElementById("series-section").hidden = series.length === 0 && !showTabs;
 
   document.getElementById("category-sort").textContent =
     `⇅ ${categoryOrder === "asc" ? "由舊到新" : "由新到舊"}`;
@@ -180,7 +229,7 @@ function renderPanel() {
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
   hint.hidden = !noChips;
-    if (noChips) hint.textContent = `沒有符合的成員或類別，點下方按鈕查看「${currentSearch}」的搜尋結果`;
+    if (noChips) hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
 
   document.getElementById("panel-apply").textContent = `查看 ${getFiltered().length} 部影片`;
 }
@@ -189,6 +238,7 @@ function renderActiveFilters() {
   const box = document.getElementById("active-filters");
   const tags = [];
   if (currentMember !== "ALL") tags.push({ type: "member", label: getMemberLabel(currentMember) });
+  if (currentType !== "ALL") tags.push({ type: "type", label: currentType });
   if (currentSeries !== "ALL") tags.push({ type: "series", label: currentSeries });
   if (currentSearch) tags.push({ type: "search", label: `「${currentSearch}」` });
 
@@ -202,7 +252,7 @@ function renderActiveFilters() {
 
   
   const badge = document.getElementById("filter-badge");
-  const n = (currentMember !== "ALL") + (currentSeries !== "ALL");
+  const n = (currentMember !== "ALL") + (currentType !== "ALL") + (currentSeries !== "ALL");
   badge.textContent = n;
   badge.hidden = n === 0;
 }
@@ -250,10 +300,11 @@ function renderContent() {
   }
 
  
-  if (currentSearch !== "" || currentMember !== "ALL" || currentSeries !== "ALL") {
+  if (currentSearch !== "" || currentMember !== "ALL" || currentType !== "ALL" || currentSeries !== "ALL") {
     const header = document.createElement("div");
     header.className = "series-header";
-    const headerTitle = currentSeries !== "ALL" ? currentSeries : "篩選結果";
+    const headerTitle = currentSeries !== "ALL" ? currentSeries
+      : currentType !== "ALL" ? currentType : "篩選結果";
     header.innerHTML = `
       <h2 class="series-title">${escapeHTML(headerTitle)}</h2>
       <span class="series-count">共 ${filtered.length} 部影片</span>
@@ -299,7 +350,7 @@ function refreshUI() {
   renderActiveFilters();
   document.getElementById("clear-search").classList.toggle("visible", currentSearch.length > 0);
   document.getElementById("panel-reset").disabled =
-    !currentSearch && currentMember === "ALL" && currentSeries === "ALL";
+    !currentSearch && currentMember === "ALL" && currentType === "ALL" && currentSeries === "ALL";
 }
 
 
@@ -336,6 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function resetFilters() {
     setSearch("");
     currentMember = "ALL";
+    currentType = "ALL";
     currentSeries = "ALL";
     refreshUI();
   }
@@ -375,6 +427,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   panel.addEventListener("click", e => {
+    const typeTab = e.target.closest(".type-tab");
+    if (typeTab) {
+      currentType = typeTab.dataset.type;
+      // 換類型後，原本選的節目如果不在這個類型裡就取消
+      if (currentType !== "ALL" && currentSeries !== "ALL" &&
+          getSeriesType()[currentSeries] !== currentType) currentSeries = "ALL";
+      refreshUI();
+      return;
+    }
+
     const memberChip = e.target.closest("[data-member]");
     const seriesChip = e.target.closest("[data-series]");
 
@@ -420,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const type = tag.dataset.type;
     if (type === "member") currentMember = "ALL";
     if (type === "series") currentSeries = "ALL";
+    if (type === "type") currentType = "ALL";
     if (type === "search") setSearch("");
     if (type === "all") return resetFilters();
     refreshUI();
@@ -435,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closePanel();
 
     const pool = allVideos.filter(video =>
-      matchesMember(video) && (currentSeries === "ALL" || video.series === currentSeries)
+      matchesMember(video) && matchesType(video) && (currentSeries === "ALL" || video.series === currentSeries)
     );
     const sourceList = pool.length > 0 ? pool : allVideos;
     let candidates = sourceList.filter(v => v.videoId !== lastRandomId);
