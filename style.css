@@ -110,7 +110,7 @@ input {
   display: flex;
   align-items: center;
   background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   border-radius: 999px;
   height: var(--ctrl-h);
   padding: 0 14px;
@@ -121,7 +121,7 @@ input {
 .search-wrap.open .search-box,
 .search-box:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(118, 159, 205, 0.22);
+  
 }
 
 .search-icon {
