@@ -970,3 +970,10 @@ input {
 }
 #series-chips .chip-count { flex-shrink: 0; font-size: 0.8rem; }
 #series-chips .panel-chip.active .chip-count { color: var(--accent-strong); }
+
+.footer a {
+  color: var(--accent-strong);
+}
+.footer p + p {
+  margin-top: 4px;
+}
