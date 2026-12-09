@@ -4,7 +4,7 @@ const HERO_CONFIG = {
   youtubeUrl: "https://youtu.be/xIlFjHHUfI0"
 };
 
-// 成員標籤（key 對應 CSV 的 Members 欄位）
+
 const MEMBERS = [
   { key: "OT6", label: "團體" },
   { key: "SION", label: "SION" },
@@ -21,7 +21,7 @@ let currentSeries = "ALL";
 let currentSearch = "";
 let categoryOrder = "desc";
 
-/* ---------- 工具 ---------- */
+
 
 function escapeHTML(str) {
   return String(str).replace(/[&<>"']/g, c => ({
@@ -40,7 +40,7 @@ function getThumbnailUrl(videoId) {
   return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 }
 
-// 沒有高畫質縮圖時改用 hqdefault
+
 function attachThumbFallback(img, videoId) {
   const fallback = () => {
     if (img.src.includes("maxresdefault")) {
@@ -58,7 +58,7 @@ function getMemberLabel(key) {
   return m ? m.label : key;
 }
 
-/* ---------- 資料 ---------- */
+
 
 function initHeroBanner() {
   const heroId = extractYouTubeID(HERO_CONFIG.youtubeUrl);
@@ -144,12 +144,12 @@ function getSortedSeries() {
   });
 }
 
-/* ---------- 篩選面板 ---------- */
+
 
 function renderPanel() {
   const keyword = currentSearch.toLowerCase();
 
-  // 成員
+ 
   const members = MEMBERS.filter(m =>
     !keyword || m.label.toLowerCase().includes(keyword) || m.key.toLowerCase().includes(keyword)
   );
@@ -158,7 +158,7 @@ function renderPanel() {
   ).join("");
   document.getElementById("member-section").hidden = members.length === 0;
 
-  // 類別（數字會依目前選的成員計算）
+ 
   const counts = {};
   allVideos.forEach(v => {
     if (matchesMember(v)) counts[v.series] = (counts[v.series] || 0) + 1;
@@ -176,7 +176,7 @@ function renderPanel() {
   document.getElementById("category-sort").textContent =
     `⇅ ${categoryOrder === "asc" ? "由舊到新" : "由新到舊"}`;
 
-  // 打字後沒有對應的標籤
+
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
   hint.hidden = !noChips;
@@ -200,14 +200,14 @@ function renderActiveFilters() {
     ? `<button type="button" class="active-clear" data-type="all">清除全部</button>`
     : "");
 
-  // 搜尋框上的已選數量
+  
   const badge = document.getElementById("filter-badge");
   const n = (currentMember !== "ALL") + (currentSeries !== "ALL");
   badge.textContent = n;
   badge.hidden = n === 0;
 }
 
-/* ---------- 影片 ---------- */
+
 
 function createVideoCard(video) {
   const card = document.createElement("a");
@@ -249,7 +249,7 @@ function renderContent() {
     return;
   }
 
-  // 有篩選：格狀牆
+ 
   if (currentSearch !== "" || currentMember !== "ALL" || currentSeries !== "ALL") {
     const header = document.createElement("div");
     header.className = "series-header";
@@ -267,7 +267,7 @@ function renderContent() {
     return;
   }
 
-  // 沒篩選：依系列橫向滑動
+
   const seriesGroups = {};
   filtered.forEach(video => {
     (seriesGroups[video.series] ||= []).push(video);
@@ -300,7 +300,7 @@ function refreshUI() {
   document.getElementById("clear-search").classList.toggle("visible", currentSearch.length > 0);
 }
 
-/* ---------- 事件 ---------- */
+
 
 document.addEventListener("DOMContentLoaded", () => {
   initHeroBanner();
@@ -315,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const panel = document.getElementById("filter-panel");
   const activeFilters = document.getElementById("active-filters");
 
-  // 手機版面板接在導覽列正下方
+
   const syncNavHeight = () => navbar.style.setProperty("--nav-h", navbar.offsetHeight + "px");
   syncNavHeight();
   window.addEventListener("resize", syncNavHeight);
@@ -343,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.scrollY < target) window.scrollTo({ top: target, behavior: "smooth" });
   }
 
-  // 搜尋框
+  
   searchBox.addEventListener("click", () => searchInput.focus());
   searchInput.addEventListener("focus", openPanel);
 
@@ -371,13 +371,13 @@ document.addEventListener("DOMContentLoaded", () => {
     searchInput.focus();
   });
 
-  // 面板內的按鈕
+
   panel.addEventListener("click", e => {
     const memberChip = e.target.closest("[data-member]");
     const seriesChip = e.target.closest("[data-series]");
 
     if (memberChip || seriesChip) {
-      // 打字是為了找到這個標籤，選了之後就清掉文字
+      
       setSearch("");
       if (memberChip) {
         const key = memberChip.dataset.member;
@@ -401,12 +401,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 點面板外面就收起（用 composedPath，標籤重新渲染後也判斷得到）
+  
   document.addEventListener("click", e => {
     if (!e.composedPath().includes(searchWrap)) closePanel();
   });
 
-  // 頁面上方的已選標籤
+  
   activeFilters.addEventListener("click", e => {
     const tag = e.target.closest("[data-type]");
     if (!tag) return;
@@ -418,7 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshUI();
   });
 
-  // 隨機看
+  
   const randomModal = document.getElementById("random-modal");
   const randomThumb = document.getElementById("random-thumb");
   let lastRandomId = null;
@@ -458,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === randomModal) randomModal.classList.remove("open");
   });
 
-  // 回首頁
+  
   document.getElementById("reset-home").addEventListener("click", e => {
     e.preventDefault();
     closePanel();
