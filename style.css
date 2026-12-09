@@ -953,3 +953,17 @@ input {
   .navbar { --ctrl-h: 34px; }
   .btn-outline { padding: 0 8px; }
 }
+
+#series-chips { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+#series-chips .panel-chip {
+  width: 100%; border: none; border-radius: 8px; background: transparent;
+  padding: 10px 12px; font-size: 0.92rem; text-align: left; line-height: 1.4;
+  justify-content: space-between;
+}
+#series-chips .panel-chip:hover { background: var(--bg-soft); }
+#series-chips .panel-chip.active {
+  background: var(--accent-pale); color: var(--accent-strong);
+  box-shadow: inset 3px 0 0 var(--accent-strong);
+}
+#series-chips .chip-count { flex-shrink: 0; font-size: 0.8rem; }
+#series-chips .panel-chip.active .chip-count { color: var(--accent-strong); }
