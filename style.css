@@ -986,3 +986,35 @@ input {
 .panel-reset:disabled:hover {
   color: var(--text-secondary);
 }
+/* ---------- 類型分頁（全部／綜藝／幕後花絮…） ---------- */
+.type-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.type-tabs::-webkit-scrollbar { display: none; }
+.type-tab {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.type-tab:hover { color: var(--text-primary); }
+.type-tab.active {
+  background: var(--accent-strong);
+  color: #fff;
+  font-weight: 700;
+}
+.series-group-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  padding: 10px 12px 2px;
+}
+.series-group-label:first-child { padding-top: 0; }
