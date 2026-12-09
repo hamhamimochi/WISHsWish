@@ -298,6 +298,8 @@ function refreshUI() {
   renderPanel();
   renderActiveFilters();
   document.getElementById("clear-search").classList.toggle("visible", currentSearch.length > 0);
+  document.getElementById("panel-reset").disabled =
+    !currentSearch && currentMember === "ALL" && currentSeries === "ALL";
 }
 
 
