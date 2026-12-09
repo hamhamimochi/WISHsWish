@@ -387,6 +387,11 @@ document.addEventListener("DOMContentLoaded", () => {
         currentSeries = currentSeries === s ? "ALL" : s;
       }
       refreshUI();
+      
+      if (seriesChip && currentSeries !== "ALL") {
+        closePanel();
+        scrollToResults();
+      }
       return;
     }
 
