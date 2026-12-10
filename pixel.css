@@ -228,3 +228,12 @@
   .active-tag[data-type="series"] { font-size: 0.8rem !important; }
   .filter-panel { top: calc(var(--nav-h, 56px) + 6px); left: 4%; right: 4%; }
 }
+
+@media (hover: none) {
+  .video-card::after { opacity: 0.35; }            
+  .video-card:active {
+    transform: translate(-3px, -3px);
+    filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
+  }
+  .video-card:active::after { opacity: 1; }        
+}
