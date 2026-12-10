@@ -230,7 +230,7 @@
 }
 
 @media (hover: none) {
-  .video-card::after { opacity: 0.35; }            
+  .video-card::after { opacity: 0.5; }            
   .video-card:active {
     transform: translate(-3px, -3px);
     filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
