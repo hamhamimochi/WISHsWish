@@ -229,7 +229,7 @@
 }
 
 
-@media (hover: none) {
+@media (hover: none) and (max-width: 0px) {
   .video-card::before {                 
     content: "";
     position: absolute;
