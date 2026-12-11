@@ -1064,3 +1064,10 @@ input {
   }
   .hover-meta { display: none; }
 }
+
+.category-sort {
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.type-tabs { flex: 1; }
