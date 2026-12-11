@@ -259,15 +259,36 @@ function getSeriesType() {
   return map;
 }
 
+function toDateQuery(text) {
+  const s = text.trim().replace(/\s+/g, "");
+  const p = n => String(n).padStart(2, "0");
+  const okM = m => m >= 1 && m <= 12;
+  const okD = d => d >= 1 && d <= 31;
+  let m;
+  if ((m = s.match(/^(\d{4})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})日?$/)) && okM(+m[2]) && okD(+m[3]))
+    return `${m[1]}-${p(m[2])}-${p(m[3])}`;
+  if ((m = s.match(/^(\d{4})[\/.\-年](\d{1,2})月?$/)) && okM(+m[2]))
+    return `${m[1]}-${p(m[2])}`;
+  if ((m = s.match(/^(\d{4})年$/)))
+    return m[1];
+  if ((m = s.match(/^(\d{1,2})[\/.\-月](\d{1,2})日?$/)) && okM(+m[1]) && okD(+m[2]))
+    return `-${p(m[1])}-${p(m[2])}`;
+  if ((m = s.match(/^(\d{1,2})月$/)) && okM(+m[1]))
+    return `-${p(m[1])}-`;
+  return null;
+}
+
 function getFiltered() {
   const keyword = currentSearch.toLowerCase();
+  const dateKey = toDateQuery(currentSearch);
   return allVideos.filter(video => {
     const matchSeries = currentSeries === "ALL" || video.series === currentSeries;
     const matchSearch =
       !keyword ||
       video.title.toLowerCase().includes(keyword) ||
       video.series.toLowerCase().includes(keyword) ||
-      video.date.includes(keyword);
+      video.date.includes(keyword) ||
+      (dateKey !== null && video.date.includes(dateKey));
     return matchesMember(video) && matchesType(video) && matchSeries && matchSearch;
   });
 }
