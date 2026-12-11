@@ -20,7 +20,7 @@ let currentMember = "ALL";
 let currentSeries = "ALL";
 let currentType = "ALL";
 
-// 類型顯示順序；CSV 沒填 Type 的影片會當成「綜藝」
+
 const DEFAULT_TYPE = "綜藝";
 const TYPE_ORDER = ["綜藝", "幕後花絮", "表演", "MV", "直播"];
 let currentSearch = "";
@@ -65,16 +65,137 @@ function getMemberLabel(key) {
 
 
 
-function initHeroBanner() {
-  const heroId = extractYouTubeID(HERO_CONFIG.youtubeUrl);
-  document.getElementById("hero-title").textContent = HERO_CONFIG.title;
-  document.getElementById("hero-desc").textContent = HERO_CONFIG.description;
-  document.getElementById("hero-link").href = HERO_CONFIG.youtubeUrl;
+let throwbackList = [];
+let throwbackIndex = 0;
 
-  if (heroId) {
-    document.getElementById("hero-bg").style.backgroundImage =
-      `url('https://img.youtube.com/vi/${heroId}/maxresdefault.jpg')`;
+function getTodayMMDD() {
+  const test = new URLSearchParams(location.search).get("today");
+  if (test && /^\d{2}-\d{2}$/.test(test)) return test;
+  const d = new Date();
+  return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function getThrowbackVideos() {
+  const mmdd = getTodayMMDD();
+  const thisYear = new Date().getFullYear();
+  return allVideos
+    .filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v.date))
+    .filter(v => v.date.slice(5) === mmdd && Number(v.date.slice(0, 4)) < thisYear)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function setHeroBackground(videoId) {
+  const bg = document.getElementById("hero-bg");
+  const maxres = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+  const hq = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  const probe = new Image();
+  probe.onload = () => {
+    bg.style.backgroundImage = `url('${probe.naturalWidth <= 120 ? hq : maxres}')`;
+  };
+  probe.onerror = () => { bg.style.backgroundImage = `url('${hq}')`; };
+  probe.src = maxres;
+}
+
+const HERO_INTERVAL = 6000;   
+let heroTimer = null;
+
+function renderHeroDots() {
+  const dots = document.getElementById("hero-dots");
+  if (throwbackList.length < 2) { dots.hidden = true; dots.innerHTML = ""; return; }
+  dots.hidden = false;
+  dots.innerHTML = throwbackList.map((_, i) =>
+    `<button type="button" class="hero-dot${i === throwbackIndex ? " active" : ""}" data-index="${i}" aria-label="第 ${i + 1} 部"></button>`
+  ).join("");
+}
+
+function fillThrowback(v) {
+  const yearsAgo = new Date().getFullYear() - Number(v.date.slice(0, 4));
+  document.getElementById("hero-kicker").textContent = `那年今日・${yearsAgo} 年前`;
+  document.getElementById("hero-title").textContent = v.title;
+  document.getElementById("hero-desc").textContent = v.series;
+  document.getElementById("hero-link").href = v.url;
+  setHeroBackground(v.videoId);
+}
+
+function goToThrowback(i, animate = true) {
+  const n = throwbackList.length;
+  throwbackIndex = (i + n) % n;
+  const hero = document.getElementById("hero-banner");
+  if (!animate) {
+    fillThrowback(throwbackList[throwbackIndex]);
+    renderHeroDots();
+    return;
   }
+  hero.classList.add("is-switching");
+  setTimeout(() => {
+    fillThrowback(throwbackList[throwbackIndex]);
+    renderHeroDots();
+    hero.classList.remove("is-switching");
+  }, 250);
+}
+
+function restartHeroTimer() {
+  clearInterval(heroTimer);
+  if (throwbackList.length > 1) {
+    heroTimer = setInterval(() => goToThrowback(throwbackIndex + 1), HERO_INTERVAL);
+  }
+}
+
+function initHeroBanner() {
+  const hero = document.getElementById("hero-banner");
+  throwbackList = getThrowbackVideos();
+
+  if (throwbackList.length) {
+    hero.classList.add("is-throwback");
+    
+    throwbackList.forEach(v => { new Image().src = `https://img.youtube.com/vi/${v.videoId}/hqdefault.jpg`; });
+    goToThrowback(0, false);
+    restartHeroTimer();
+  } else {
+    hero.classList.remove("is-throwback");
+    document.getElementById("hero-kicker").textContent = "";
+    document.getElementById("hero-title").textContent = HERO_CONFIG.title;
+    document.getElementById("hero-desc").textContent = HERO_CONFIG.description;
+    document.getElementById("hero-link").href = HERO_CONFIG.youtubeUrl;
+    renderHeroDots();
+    const heroId = extractYouTubeID(HERO_CONFIG.youtubeUrl);
+    if (heroId) setHeroBackground(heroId);
+  }
+  hero.classList.add("is-ready");
+}
+
+function initHeroControls() {
+  const hero = document.getElementById("hero-banner");
+
+  
+  document.getElementById("hero-dots").addEventListener("click", e => {
+    const dot = e.target.closest(".hero-dot");
+    if (!dot) return;
+    goToThrowback(Number(dot.dataset.index));
+    restartHeroTimer();
+  });
+
+  
+  let startX = 0, startY = 0;
+  hero.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  hero.addEventListener("touchend", e => {
+    if (throwbackList.length < 2) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      goToThrowback(throwbackIndex + (dx < 0 ? 1 : -1));
+      restartHeroTimer();
+    }
+  }, { passive: true });
+
+  
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearInterval(heroTimer);
+    else restartHeroTimer();
+  });
 }
 
 function loadCSVData() {
@@ -105,9 +226,11 @@ function loadCSVData() {
         .filter(item => item.videoId && item.title);
 
       allVideos.sort((a, b) => b.date.localeCompare(a.date));
+      initHeroBanner();
       refreshUI();
     },
     error: function () {
+      initHeroBanner();
       document.getElementById("content-container").innerHTML =
         `<div class="empty-state">找不到 data.csv 檔案，請確認已將匯出的檔案命名為 data.csv 並放在同一資料夾中。</div>`;
     }
@@ -122,14 +245,14 @@ function matchesType(video) {
   return currentType === "ALL" || video.type === currentType;
 }
 
-// 資料裡出現過的類型，照 TYPE_ORDER 排
+
 function getTypes() {
   const types = [...new Set(allVideos.map(v => v.type))];
   const rank = t => (TYPE_ORDER.indexOf(t) + 1) || 99;
   return types.sort((a, b) => rank(a) - rank(b));
 }
 
-// 每個節目屬於哪個類型（看它的影片）
+
 function getSeriesType() {
   const map = {};
   allVideos.forEach(v => { if (!map[v.series]) map[v.series] = v.type; });
@@ -184,7 +307,7 @@ function renderPanel() {
   document.getElementById("member-section").hidden = members.length === 0;
 
  
-  // 類型分頁：資料裡有兩種以上類型才出現
+  
   const types = getTypes();
   const showTabs = types.length > 1;
   const tabs = document.getElementById("type-tabs");
@@ -194,7 +317,7 @@ function renderPanel() {
     `<button type="button" class="type-tab${currentType === t ? " active" : ""}" data-type="${escapeHTML(t)}">${t === "ALL" ? "全部" : escapeHTML(t)}</button>`
   ).join("");
 
-  // 節目清單（數字依目前的成員、類型計算）
+  
   const counts = {};
   allVideos.forEach(v => {
     if (matchesMember(v) && matchesType(v)) counts[v.series] = (counts[v.series] || 0) + 1;
@@ -211,7 +334,7 @@ function renderPanel() {
         ${escapeHTML(s)}<span class="chip-count">${n}</span>
       </button>`;
   };
-  // 「全部」分頁：依類型分組，每組上面加小標題
+  
   document.getElementById("series-chips").innerHTML = (showTabs && currentType === "ALL")
     ? types.map(t => {
         const group = series.filter(s => seriesType[s] === t);
@@ -356,9 +479,10 @@ function refreshUI() {
 
 
 document.addEventListener("DOMContentLoaded", () => {
-  initHeroBanner();
   renderPanel();
   loadCSVData();
+
+  initHeroControls();
 
   const navbar = document.getElementById("navbar");
   const searchWrap = document.getElementById("search-wrap");
@@ -430,7 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const typeTab = e.target.closest(".type-tab");
     if (typeTab) {
       currentType = typeTab.dataset.type;
-      // 換類型後，原本選的節目如果不在這個類型裡就取消
+      
       if (currentType !== "ALL" && currentSeries !== "ALL" &&
           getSeriesType()[currentSeries] !== currentType) currentSeries = "ALL";
       refreshUI();
