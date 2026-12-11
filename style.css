@@ -46,8 +46,6 @@ input {
   font-family: inherit;
 }
 
-
-
 .navbar {
   --ctrl-h: 40px;               
   position: fixed;
@@ -96,7 +94,6 @@ input {
   justify-content: flex-end;
   gap: 12px;
 }
-
 
 .search-wrap {
   position: relative;
@@ -177,7 +174,6 @@ input {
 .clear-btn.visible {
   display: block;
 }
-
 
 
 .filter-panel {
@@ -327,8 +323,6 @@ input {
   padding: 9px 20px;
 }
 
-
-
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -374,8 +368,6 @@ input {
   border-color: var(--accent-strong);
   color: #fff;
 }
-
-
 
 .hero {
   position: relative;
@@ -424,10 +416,8 @@ input {
   margin-bottom: 22px;
 }
 
-
 .hero-content { opacity: 0; transition: opacity 0.3s ease; }
 .hero.is-ready .hero-content { opacity: 1; }
-
 
 .hero-bg,
 .hero-content > :not(.hero-actions) { transition: opacity 0.25s ease; }
@@ -453,7 +443,6 @@ input {
 
 .hero-actions { display: flex; gap: 18px; align-items: center; }
 
-
 .hero-dots { display: flex; gap: 6px; align-items: center; }
 .hero-dots[hidden] { display: none; }
 .hero-dot {
@@ -469,8 +458,6 @@ input {
 
 .hero-dot { position: relative; }
 .hero-dot::after { content: ""; position: absolute; inset: -8px -3px; }
-
-
 
 .active-filters {
   display: flex;
@@ -692,8 +679,6 @@ input {
   color: var(--accent-hover);
 }
 
-
-
 .modal-backdrop {
   display: none;
   position: fixed;
@@ -875,8 +860,6 @@ input {
   font-size: 0.82rem;
 }
 
-
-
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -895,8 +878,6 @@ input {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
 }
-
-
 
 @media (max-width: 768px) {
   .navbar {
@@ -935,7 +916,6 @@ input {
     font-size: 0.78rem;
   }
 
-  
   .filter-panel {
     position: fixed;
     top: calc(var(--nav-h, 56px) + 4px);
@@ -1066,3 +1046,21 @@ input {
   padding: 10px 12px 2px;
 }
 .series-group-label:first-child { padding-top: 0; }
+
+.hero-content { pointer-events: none; }
+.hero.is-ready .hero-content { pointer-events: auto; }
+
+@media (hover: none) {
+  .card-hover-overlay {
+    opacity: 1;
+    padding: 8px 8px 7px;
+    background: linear-gradient(to top, rgba(31, 52, 82, 0.85) 0%, rgba(31, 52, 82, 0.35) 45%, transparent 75%);
+  }
+  .hover-title {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  .hover-meta { display: none; }
+}
