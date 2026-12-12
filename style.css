@@ -1082,4 +1082,7 @@ input {
   .category-sort { margin-left: auto; }
 }
 
+html {
+  touch-action: manipulation;
+}
 
