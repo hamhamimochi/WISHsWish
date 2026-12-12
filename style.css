@@ -1071,3 +1071,16 @@ input {
   margin-left: 8px;
 }
 .type-tabs { flex: 1; }
+
+@media (max-width: 768px) {
+  #member-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  #member-chips .panel-chip { justify-content: center; }
+
+  .panel-heading-row { flex-wrap: wrap; row-gap: 4px; }
+  .type-tabs { flex-basis: 100%; }
+  .category-sort { margin-left: auto; }
+}
