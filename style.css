@@ -1081,3 +1081,9 @@ input {
   .type-tabs { flex-basis: 100%; }
   .category-sort { margin-left: auto; }
 }
+
+.logo img { height: 30px; }
+
+@media (max-width: 768px) {
+  .logo img { height: 26px; }
+}
