@@ -1082,8 +1082,4 @@ input {
   .category-sort { margin-left: auto; }
 }
 
-.logo img { height: 30px; }
 
-@media (max-width: 768px) {
-  .logo img { height: 26px; }
-}
