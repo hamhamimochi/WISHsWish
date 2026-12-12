@@ -1073,12 +1073,9 @@ input {
 .type-tabs { flex: 1; }
 
 @media (max-width: 768px) {
-  #member-chips {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-  #member-chips .panel-chip { justify-content: center; }
+  #member-chips { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+  #member-chips .panel-chip { grid-column: span 3; justify-content: center; }
+  #member-chips .panel-chip:nth-child(n+5) { grid-column: span 4; }
 
   .panel-heading-row { flex-wrap: wrap; row-gap: 4px; }
   .type-tabs { flex-basis: 100%; }
