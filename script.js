@@ -452,12 +452,7 @@ function renderContent() {
     const filtered = getFiltered();
 
   if (filtered.length === 0) {
-    const memberNote =
-      currentMember !== "ALL" && currentType !== "綜藝"
-        ? `<br><span style="opacity:0.7">※ 去「綜藝」分類找找吧～</span>`
-        : "";
-
-    container.innerHTML = `<div class="empty-state"><span style="font-size:1.6em">(´･ω･\`)</span><br>找不到符合條件的影片，試試看其他關鍵字或用日期搜尋吧！${memberNote}</div>`;
+    container.innerHTML = `<div class="empty-state"><span style="font-size:1.6em">(´･ω･\`)</span><br>找不到符合條件的影片，<br class="mobile-br">試試看其他關鍵字或用日期搜尋吧！</div>`;
     return;
   }
 
