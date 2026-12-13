@@ -258,7 +258,7 @@
 .row-slider::-webkit-scrollbar-thumb,
 .row-slider::-webkit-scrollbar-track { border-radius: 0; }
 
-
+.mobile-br { display: none; }
 @media (min-width: 769px) {
   .filter-panel { top: calc(100% + 12px); }
 }
@@ -277,6 +277,7 @@
     width: 133.333%;
     margin-right: -33.333%;
   }
+ .mobile-br { display: inline; }
 }
 
 
@@ -317,7 +318,3 @@
   line-height: 2;
 }
 
-.mobile-br { display: none; }
-@media (max-width: 768px) {
-  .mobile-br { display: inline; }
-}
