@@ -199,6 +199,12 @@ function initHeroControls() {
 }
 
 function loadCSVData() {
+    if (typeof Papa === "undefined") {
+    initHeroBanner();
+    document.getElementById("content-container").innerHTML =
+      `<div class="empty-state">片單載入失敗，請重新整理看看 (´･ω･\`)</div>`;
+    return;
+  }
   Papa.parse("data.csv", {
     download: true,
     header: true,
@@ -229,10 +235,10 @@ function loadCSVData() {
       initHeroBanner();
       refreshUI();
     },
-    error: function () {
+        error: function () {
       initHeroBanner();
       document.getElementById("content-container").innerHTML =
-        `<div class="empty-state">找不到 data.csv 檔案，請確認已將匯出的檔案命名為 data.csv 並放在同一資料夾中。</div>`;
+        `<div class="empty-state">片單載入失敗，請重新整理看看 (´･ω･\`)</div>`;
     }
   });
 }
