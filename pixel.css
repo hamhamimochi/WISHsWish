@@ -306,10 +306,8 @@
 }
 
 .panel-hint {
-  font-family: var(--pixel-font);
-  font-size: 12px;
   line-height: 1.8;
-  color: #769FCD;
+  color: var(--accent);
   margin: 0 0 12px;
 }
 
