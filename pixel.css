@@ -295,3 +295,8 @@
   font-size: 12px;
   line-height: 2;
 }
+
+.mobile-br { display: none; }
+@media (max-width: 768px) {
+  .mobile-br { display: inline; }
+}
