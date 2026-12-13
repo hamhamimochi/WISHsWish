@@ -281,3 +281,17 @@
   .video-card img,
   .card-hover-overlay { clip-path: none !important; }
 }
+
+.panel-hint {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  line-height: 1.8;
+  color: #769FCD;
+  margin: 0 0 12px;
+}
+
+.empty-state {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  line-height: 2;
+}
