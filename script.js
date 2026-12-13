@@ -384,6 +384,17 @@ function renderPanel() {
     if (noChips) hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
 
   document.getElementById("panel-apply").textContent = `查看 ${getFiltered().length} 部影片`;
+  let hint = document.getElementById("panel-hint");
+  if (!hint) {
+    hint = document.createElement("p");
+    hint.id = "panel-hint";
+    hint.className = "panel-hint";
+    const footer = document.getElementById("panel-apply").parentElement;
+    footer.parentElement.insertBefore(hint, footer);
+  }
+  hint.textContent = "想找個別成員先去綜藝找找吧～";
+  const showHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝";
+  hint.style.display = showHint ? "" : "none";
 }
 
 function renderActiveFilters() {
