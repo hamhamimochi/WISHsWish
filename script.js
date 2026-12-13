@@ -659,9 +659,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (allVideos.length === 0) return;
     closePanel();
 
-    const pool = allVideos.filter(video =>
-      matchesMember(video) && matchesType(video) && (currentSeries === "ALL" || video.series === currentSeries)
-    );
+    const pool = getFiltered();
     const sourceList = pool.length > 0 ? pool : allVideos;
     let candidates = sourceList.filter(v => v.videoId !== lastRandomId);
     if (candidates.length === 0) candidates = sourceList;
