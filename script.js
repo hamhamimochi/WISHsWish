@@ -218,6 +218,7 @@ function loadCSVData() {
           const date = (row.Date || row.date || row["日期"] || "").trim();
           const membersRaw = (row.Members || row.members || row["成員"] || "OT6").trim();
           const type = (row.Type || row.type || row["類型"] || "").trim() || DEFAULT_TYPE;
+          const tags = (row.Tags || row.tags || row["標籤"] || "").trim();
 
           return {
             title,
@@ -225,6 +226,7 @@ function loadCSVData() {
             url,
             date,
             type,
+            tags,
             members: membersRaw.split(",").map(m => m.trim().toUpperCase()),
             videoId: extractYouTubeID(url)
           };
@@ -305,6 +307,7 @@ function getFiltered() {
       !keyword ||
       video.title.toLowerCase().includes(keyword) ||
       video.series.toLowerCase().includes(keyword) ||
+      video.tags.toLowerCase().includes(keyword) ||
       video.date.includes(keyword) ||
       (dateKey !== null && video.date.includes(dateKey));
     return matchesMember(video) && matchesType(video) && matchSeries && matchSearch;
