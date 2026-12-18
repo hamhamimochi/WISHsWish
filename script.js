@@ -22,7 +22,7 @@ let currentType = "ALL";
 
 
 const DEFAULT_TYPE = "綜藝";
-const TYPE_ORDER = ["綜藝", "幕後花絮", "表演", "MV", "直播"];
+const TYPE_ORDER = ["自製內容", "幕後花絮", "外部綜藝"];
 let currentSearch = "";
 let categoryOrder = "desc";
 
@@ -384,7 +384,7 @@ function renderPanel() {
           ? `<div class="series-group-label">${escapeHTML(t)}</div>` + group.map(seriesBtn).join("")
           : "";
       }).join("")
-    : series.map(seriesBtn).join("");
+    : (series.length === 1 && series[0] === currentType ? "" : series.map(seriesBtn).join(""));
   document.getElementById("series-section").hidden = series.length === 0 && !showTabs;
 
   document.getElementById("category-sort").textContent =
@@ -393,7 +393,7 @@ function renderPanel() {
 
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
-  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝";
+  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝" && currentType !== "外部綜藝";
   if (noChips) {
     hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
   } else if (memberHint) {
