@@ -1091,3 +1091,10 @@ html {
     -webkit-backdrop-filter: none;
   }
 }
+
+.series-header { gap: 12px; align-items: flex-start; }
+.series-title { align-items: flex-start; }
+.series-title::before { flex-shrink: 0; margin-top: 0.5em; }
+.series-count { white-space: nowrap; flex-shrink: 0; line-height: 1.5rem; }
+
+.random-date { white-space: nowrap; flex-shrink: 0; }
