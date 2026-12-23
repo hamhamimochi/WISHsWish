@@ -483,6 +483,7 @@ function renderContent() {
 
  
   if (currentSearch !== "" || currentMember !== "ALL" || currentType !== "ALL" || currentSeries !== "ALL") {
+    if (categoryOrder === "asc") filtered.reverse(); 
     const header = document.createElement("div");
     header.className = "series-header";
     const headerTitle = currentSeries !== "ALL" ? currentSeries
@@ -644,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (e.target.closest("#category-sort")) {
       categoryOrder = categoryOrder === "asc" ? "desc" : "asc";
-      renderPanel();
+      refreshUI();
     } else if (e.target.closest("#panel-reset")) {
       resetFilters();
     } else if (e.target.closest("#panel-apply")) {
