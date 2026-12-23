@@ -34,6 +34,34 @@ const TYPE_ORDER = ["自製內容", "幕後花絮", "外部綜藝"];
 let currentSearch = "";
 let categoryOrder = "desc";
 
+const FAV_KEY = "wish-favorites";
+const HEART_SVG = `<svg class="heart" viewBox="-1 -1 9 8" aria-hidden="true"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z"/></svg>`;
+let onlyFav = false;
+let favorites = loadFavorites();
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY));
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function toggleFavorite(videoId) {
+  favorites = loadFavorites();
+  if (favorites.has(videoId)) favorites.delete(videoId);
+  else favorites.add(videoId);
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+  } catch {}
+  return favorites.has(videoId);
+}
+
+function matchesFav(video) {
+  return !onlyFav || favorites.has(video.videoId);
+}
+
 
 
 function escapeHTML(str) {
@@ -161,7 +189,7 @@ function initHeroBanner() {
     restartHeroTimer();
     } else {
     const latest = allVideos[0];
-    hero.classList.toggle("is-throwback", !!latest); // 沿用長標題的樣式
+    hero.classList.toggle("is-throwback", !!latest);
     document.getElementById("hero-kicker").textContent = latest ? "最新影片" : "";
     document.getElementById("hero-title").textContent = latest ? latest.title : HERO_CONFIG.title;
     document.getElementById("hero-desc").textContent = latest ? latest.series : HERO_CONFIG.description;
@@ -321,7 +349,7 @@ function getFiltered() {
       video.members.some(m => (MEMBER_ALIASES[m] || []).includes(keyword)) ||
       video.date.includes(keyword) ||
       (dateKey !== null && video.date.includes(dateKey));
-    return matchesMember(video) && matchesType(video) && matchSeries && matchSearch;
+    return matchesMember(video) && matchesType(video) && matchesFav(video) && matchSeries && matchSearch;
   });
 }
 
@@ -374,7 +402,7 @@ function renderPanel() {
   
   const counts = {};
   allVideos.forEach(v => {
-    if (matchesMember(v) && matchesType(v)) counts[v.series] = (counts[v.series] || 0) + 1;
+    if (matchesMember(v) && matchesType(v) && matchesFav(v)) counts[v.series] = (counts[v.series] || 0) + 1;
   });
   const seriesType = getSeriesType();
   const series = getSortedSeries().filter(s =>
@@ -418,6 +446,7 @@ function renderPanel() {
 function renderActiveFilters() {
   const box = document.getElementById("active-filters");
   const tags = [];
+  if (onlyFav) tags.push({ type: "fav", label: "我的收藏" });
   if (currentMember !== "ALL") tags.push({ type: "member", label: getMemberLabel(currentMember) });
   if (currentType !== "ALL") tags.push({ type: "type", label: currentType });
   if (currentSeries !== "ALL") tags.push({ type: "series", label: currentSeries });
@@ -439,6 +468,26 @@ function renderActiveFilters() {
 }
 
 
+
+function createFavButton(video) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fav-toggle";
+  btn.innerHTML = HEART_SVG;
+  const sync = on => {
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on);
+    btn.title = on ? "取消收藏" : "加入收藏";
+    btn.setAttribute("aria-label", btn.title);
+  };
+  sync(favorites.has(video.videoId));
+  btn.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    sync(toggleFavorite(video.videoId));
+  });
+  return btn;
+}
 
 function createVideoCard(video) {
   const card = document.createElement("a");
@@ -466,6 +515,7 @@ function createVideoCard(video) {
 
   card.appendChild(img);
   card.appendChild(overlay);
+  card.appendChild(createFavButton(video));
   return card;
 }
 
@@ -476,18 +526,23 @@ function renderContent() {
   
     const filtered = getFiltered();
 
+  if (filtered.length === 0 && onlyFav && favorites.size === 0) {
+    container.innerHTML = `<div class="empty-state">還沒有收藏的影片，<br class="mobile-br">點影片右上角的愛心就會出現在這裡！</div>`;
+    return;
+  }
+
   if (filtered.length === 0) {
     container.innerHTML = `<div class="empty-state"><span style="font-size:1.6em">(´･ω･\`)</span><br>找不到符合條件的影片，<br class="mobile-br">試試看其他關鍵字或用日期搜尋吧！</div>`;
     return;
   }
 
  
-  if (currentSearch !== "" || currentMember !== "ALL" || currentType !== "ALL" || currentSeries !== "ALL") {
+  if (currentSearch !== "" || currentMember !== "ALL" || currentType !== "ALL" || currentSeries !== "ALL" || onlyFav) {
     if (categoryOrder === "asc") filtered.reverse(); 
     const header = document.createElement("div");
     header.className = "series-header";
     const headerTitle = currentSeries !== "ALL" ? currentSeries
-      : currentType !== "ALL" ? currentType : "篩選結果";
+      : currentType !== "ALL" ? currentType : onlyFav ? "我的收藏" : "篩選結果";
     header.innerHTML = `
       <h2 class="series-title">${escapeHTML(headerTitle)}</h2>
       <span class="series-count">共 ${filtered.length} 部影片</span>
@@ -533,12 +588,25 @@ function refreshUI() {
   renderActiveFilters();
   document.getElementById("clear-search").classList.toggle("visible", currentSearch.length > 0);
   document.getElementById("panel-reset").disabled =
-    !currentSearch && currentMember === "ALL" && currentType === "ALL" && currentSeries === "ALL";
+    !currentSearch && currentMember === "ALL" && currentType === "ALL" && currentSeries === "ALL" && !onlyFav;
+
+  const favBtn = document.getElementById("fav-btn");
+  favBtn.classList.toggle("active", onlyFav);
+  favBtn.setAttribute("aria-pressed", onlyFav);
 }
 
 
 
 document.addEventListener("DOMContentLoaded", () => {
+  const favBtn = document.createElement("button");
+  favBtn.type = "button";
+  favBtn.id = "fav-btn";
+  favBtn.className = "btn-outline";
+  favBtn.title = "我的收藏";
+  favBtn.setAttribute("aria-label", "我的收藏");
+  favBtn.innerHTML = HEART_SVG;
+  document.getElementById("random-btn").before(favBtn);
+
   renderPanel();
   loadCSVData();
 
@@ -573,6 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentMember = "ALL";
     currentType = "ALL";
     currentSeries = "ALL";
+    onlyFav = false;
     refreshUI();
   }
 
@@ -667,12 +736,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (type === "member") currentMember = "ALL";
     if (type === "series") currentSeries = "ALL";
     if (type === "type") currentType = "ALL";
+    if (type === "fav") onlyFav = false;
     if (type === "search") setSearch("");
     if (type === "all") return resetFilters();
     refreshUI();
   });
 
   
+  favBtn.addEventListener("click", () => {
+    onlyFav = !onlyFav;
+    favorites = loadFavorites();
+    closePanel();
+    refreshUI();
+    if (onlyFav) {
+      const top = activeFilters.getBoundingClientRect().top + window.scrollY - navbar.offsetHeight - 8;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  });
+
   const randomModal = document.getElementById("random-modal");
   const randomThumb = document.getElementById("random-thumb");
   let lastRandomId = null;
