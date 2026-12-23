@@ -318,3 +318,10 @@
   line-height: 2;
 }
 
+.hero-kicker {
+  display: inline-block;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+  background: var(--accent-strong);
+  color: #fff;
+}
