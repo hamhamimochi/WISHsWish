@@ -317,3 +317,52 @@
   font-size: 12px;
   line-height: 2;
 }
+
+.heart {
+  width: 18px;
+  height: 16px;
+  display: block;
+  shape-rendering: crispEdges;
+  overflow: visible;
+}
+.heart path {
+  fill: #fff;
+  stroke: var(--accent-strong);
+  stroke-width: 1;
+}
+.fav-toggle.active .heart path,
+#fav-btn.active .heart path {
+  fill: #FF8FAB;
+}
+
+.fav-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+}
+.video-card:hover .fav-toggle,
+.fav-toggle:focus-visible,
+.fav-toggle.active {
+  opacity: 1;
+}
+@media (hover: none) {
+  .fav-toggle { opacity: 1; top: 0; right: 0; }
+}
+
+#fav-btn {
+  padding: 0 !important;
+  min-width: 40px;
+}
+#fav-btn.active {
+  border-image: var(--px-s-pale) 5 fill / 10px stretch !important;
+}
