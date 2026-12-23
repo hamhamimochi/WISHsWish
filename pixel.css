@@ -366,3 +366,8 @@
 #fav-btn.active {
   border-image: var(--px-s-pale) 5 fill / 10px stretch !important;
 }
+/* ===== 收藏關閉 ===== */
+.fav-toggle,
+#fav-btn {
+  display: none !important;
+}
