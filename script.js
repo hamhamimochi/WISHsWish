@@ -14,6 +14,14 @@ const MEMBERS = [
   { key: "RYO", label: "RYO" },
   { key: "SAKUYA", label: "SAKUYA" }
 ];
+const MEMBER_ALIASES = {
+  SION: ["sion", "是溫"],
+  RIKU: ["riku", "陸"],
+  YUSHI: ["yushi", "勇志"],
+  JAEHEE: ["jaehee", "栽禧"],
+  RYO: ["ryo", "遼"],
+  SAKUYA: ["sakuya", "咲哉"]
+};
 
 let allVideos = [];
 let currentMember = "ALL";
@@ -151,14 +159,16 @@ function initHeroBanner() {
     throwbackList.forEach(v => { new Image().src = `https://img.youtube.com/vi/${v.videoId}/hqdefault.jpg`; });
     goToThrowback(0, false);
     restartHeroTimer();
-  } else {
-    hero.classList.remove("is-throwback");
-    document.getElementById("hero-kicker").textContent = "";
-    document.getElementById("hero-title").textContent = HERO_CONFIG.title;
-    document.getElementById("hero-desc").textContent = HERO_CONFIG.description;
-    document.getElementById("hero-link").href = HERO_CONFIG.youtubeUrl;
+    } else {
+    const latest = allVideos[0];
+    hero.classList.toggle("is-throwback", !!latest); // 沿用長標題的樣式
+    document.getElementById("hero-kicker").textContent = latest ? "最新影片" : "";
+    document.getElementById("hero-title").textContent = latest ? latest.title : HERO_CONFIG.title;
+    document.getElementById("hero-desc").textContent = latest ? latest.series : HERO_CONFIG.description;
+    const heroUrl = latest ? latest.url : HERO_CONFIG.youtubeUrl;
+    document.getElementById("hero-link").href = heroUrl;
     renderHeroDots();
-    const heroId = extractYouTubeID(HERO_CONFIG.youtubeUrl);
+    const heroId = extractYouTubeID(heroUrl);
     if (heroId) setHeroBackground(heroId);
   }
   hero.classList.add("is-ready");
@@ -308,6 +318,7 @@ function getFiltered() {
       video.title.toLowerCase().includes(keyword) ||
       video.series.toLowerCase().includes(keyword) ||
       video.tags.toLowerCase().includes(keyword) ||
+      video.members.some(m => (MEMBER_ALIASES[m] || []).includes(keyword)) ||
       video.date.includes(keyword) ||
       (dateKey !== null && video.date.includes(dateKey));
     return matchesMember(video) && matchesType(video) && matchSeries && matchSearch;
@@ -341,7 +352,8 @@ function renderPanel() {
 
  
   const members = MEMBERS.filter(m =>
-    !keyword || m.label.toLowerCase().includes(keyword) || m.key.toLowerCase().includes(keyword)
+    !keyword || m.label.toLowerCase().includes(keyword) || m.key.toLowerCase().includes(keyword) ||
+    (MEMBER_ALIASES[m.key] || []).includes(keyword)
   );
   document.getElementById("member-chips").innerHTML = members.map(m =>
     `<button type="button" class="panel-chip${currentMember === m.key ? " active" : ""}" data-member="${m.key}">${escapeHTML(m.label)}</button>`
@@ -695,6 +707,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("close-random").addEventListener("click", () => randomModal.classList.remove("open"));
   randomModal.addEventListener("click", e => {
     if (e.target === randomModal) randomModal.classList.remove("open");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") randomModal.classList.remove("open");
   });
 
   
