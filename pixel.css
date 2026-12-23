@@ -319,8 +319,8 @@
 }
 
 .heart {
-  width: 18px;
-  height: 16px;
+  width: 22px;
+  height: 20px;
   display: block;
   shape-rendering: crispEdges;
   overflow: visible;
@@ -328,7 +328,7 @@
 .heart path {
   fill: #fff;
   stroke: var(--accent-strong);
-  stroke-width: 1;
+  stroke-width: 0.5;
 }
 .fav-toggle.active .heart path,
 #fav-btn.active .heart path {
