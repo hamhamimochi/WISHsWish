@@ -30,7 +30,7 @@ let currentType = "ALL";
 
 
 const DEFAULT_TYPE = "綜藝";
-const TYPE_ORDER = ["自製內容", "幕後花絮", "外部綜藝"];
+const TYPE_ORDER = ["自製內容", "幕後花絮", "外部節目"];
 let currentSearch = "";
 let categoryOrder = "desc";
 
@@ -367,8 +367,8 @@ function getSortedSeries() {
   });
 
   return [...new Set(allVideos.map(v => v.series))].sort((a, b) => {
-    if (a === "外部綜藝") return 1;
-    if (b === "外部綜藝") return -1;
+    if (a === "外部節目") return 1;
+    if (b === "外部節目") return -1;
     if (!seriesOldestDate[a]) return 1;
     if (!seriesOldestDate[b]) return -1;
     return categoryOrder === "asc"
@@ -437,7 +437,7 @@ function renderPanel() {
 
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
-  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝" && currentType !== "外部綜藝";
+  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝" && currentType !== "外部節目";
   if (noChips) {
     hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
   } else if (memberHint) {
