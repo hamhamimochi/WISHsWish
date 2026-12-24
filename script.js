@@ -70,6 +70,10 @@ function escapeHTML(str) {
   }[c]));
 }
 
+function normalizeText(str) {
+  return String(str).normalize("NFKC").toLowerCase();
+}
+
 function extractYouTubeID(url) {
   if (!url) return null;
   const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
@@ -337,15 +341,15 @@ function toDateQuery(text) {
 }
 
 function getFiltered() {
-  const keyword = currentSearch.toLowerCase();
-  const dateKey = toDateQuery(currentSearch);
+  const keyword = normalizeText(currentSearch);
+  const dateKey = toDateQuery(currentSearch.normalize("NFKC"));
   return allVideos.filter(video => {
     const matchSeries = currentSeries === "ALL" || video.series === currentSeries;
     const matchSearch =
       !keyword ||
-      video.title.toLowerCase().includes(keyword) ||
-      video.series.toLowerCase().includes(keyword) ||
-      video.tags.toLowerCase().includes(keyword) ||
+      normalizeText(video.title).includes(keyword) ||
+      normalizeText(video.series).includes(keyword) ||
+      normalizeText(video.tags).includes(keyword) ||
       video.members.some(m => (MEMBER_ALIASES[m] || []).includes(keyword)) ||
       video.date.includes(keyword) ||
       (dateKey !== null && video.date.includes(dateKey));
@@ -376,11 +380,11 @@ function getSortedSeries() {
 
 
 function renderPanel() {
-  const keyword = currentSearch.toLowerCase();
+  const keyword = normalizeText(currentSearch);
 
  
   const members = MEMBERS.filter(m =>
-    !keyword || m.label.toLowerCase().includes(keyword) || m.key.toLowerCase().includes(keyword) ||
+    !keyword || normalizeText(m.label).includes(keyword) || normalizeText(m.key).includes(keyword) ||
     (MEMBER_ALIASES[m.key] || []).includes(keyword)
   );
   document.getElementById("member-chips").innerHTML = members.map(m =>
@@ -407,7 +411,7 @@ function renderPanel() {
   const seriesType = getSeriesType();
   const series = getSortedSeries().filter(s =>
     (currentType === "ALL" || seriesType[s] === currentType) &&
-    (!keyword || s.toLowerCase().includes(keyword))
+    (!keyword || normalizeText(s).includes(keyword))
   );
   const seriesBtn = s => {
     const n = counts[s] || 0;
