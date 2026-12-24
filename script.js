@@ -542,7 +542,7 @@ function renderContent() {
 
  
   if (currentSearch !== "" || currentMember !== "ALL" || currentType !== "ALL" || currentSeries !== "ALL" || onlyFav) {
-    if (categoryOrder === "asc") filtered.reverse(); 
+    if (categoryOrder === "asc") filtered.sort((a, b) => a.date.localeCompare(b.date)); 
     const header = document.createElement("div");
     header.className = "series-header";
     const headerTitle = currentSeries !== "ALL" ? currentSeries
