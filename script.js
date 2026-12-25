@@ -774,6 +774,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     lastRandomId = picked.videoId;
 
+    randomThumb.removeAttribute("src");
     randomThumb.src = getThumbnailUrl(picked.videoId);
     attachThumbFallback(randomThumb, picked.videoId);
     randomThumb.alt = picked.title;
