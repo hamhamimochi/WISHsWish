@@ -441,7 +441,7 @@ function renderPanel() {
   if (noChips) {
     hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
   } else if (memberHint) {
-    hint.textContent = "想找個別成員先去綜藝找找吧～";
+    hint.textContent = "想找個別成員先去自製內容找找吧～";
   }
   hint.hidden = !(noChips || memberHint);
 
