@@ -29,7 +29,7 @@ let currentSeries = "ALL";
 let currentType = "ALL";
 
 
-const DEFAULT_TYPE = "綜藝";
+const DEFAULT_TYPE = "自製內容";
 const TYPE_ORDER = ["自製內容", "幕後花絮", "外部節目"];
 let currentSearch = "";
 let categoryOrder = "desc";
@@ -273,7 +273,7 @@ function loadCSVData() {
             videoId: extractYouTubeID(url)
           };
         })
-        .filter(item => item.videoId && item.title);
+        .filter(item => item.videoId && item.title && /^https?:\/\//i.test(item.url));
 
       allVideos.sort((a, b) => b.date.localeCompare(a.date));
       initHeroBanner();
@@ -437,7 +437,7 @@ function renderPanel() {
 
   const hint = document.getElementById("panel-hint");
   const noChips = keyword && members.length === 0 && series.length === 0;
-  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "綜藝" && currentType !== "外部節目";
+  const memberHint = currentMember !== "ALL" && currentType !== "ALL" && currentType !== "自製內容" && currentType !== "外部節目";
   if (noChips) {
     hint.textContent = `沒有符合的成員或節目，點下方按鈕查看「${currentSearch}」的搜尋結果`;
   } else if (memberHint) {
