@@ -221,6 +221,7 @@
   box-shadow: none;
   animation: none;
   filter: drop-shadow(5px 5px 0 var(--pixel-shadow));
+  will-change: transform;
 }
 .random-card::before {
   content: "";
@@ -238,6 +239,14 @@
   clip-path: var(--clip-l);
 }
 .random-info { position: relative; z-index: 1; }
+.random-title {
+  height: 4.35em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
 .random-card::after {          
   content: "";
   position: absolute;
