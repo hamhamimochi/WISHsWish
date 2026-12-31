@@ -39,6 +39,7 @@ body {
   font-family: 'Huninn', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.5;
   overflow-x: hidden;
+  text-autospace: normal;
 }
 
 button,
